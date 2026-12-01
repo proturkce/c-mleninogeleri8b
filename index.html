@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Cümle Laboratuvarı - 8. Sınıf LGS (20 Soru)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      /* Öge Renkleri */
+      --c-yuklem: #ef4444;
+      --c-ozne: #3b82f6;
+      --c-b-nesne: #059669;
+      --c-nesne: #10b981;
+      --c-yer: #d97706;
+      --c-zarf: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Üst Skor Paneli */
+    header {
+      background: var(--card-bg);
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .title-group span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
+
+    /* Yönerge Kutusu */
+    .rule-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #1e40af;
+    }
+
+    /* CÜMLE ALANI */
+    .sentence-card {
+      background: var(--card-bg);
+      padding: 20px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 6px;
+      justify-content: center;
+      align-items: center;
+      min-height: 110px;
+    }
+
+    /* Seçilebilir Kelime Parçaları */
+    .word-chip {
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .word-chip:active {
+      transform: scale(0.95);
+    }
+
+    .word-chip.selected {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px #bae6fd;
+    }
+
+    /* Birleşen Söz Öbeği Kartı (Alt satıra taşmayı ve çakışmayı önler) */
+    .found-group {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px solid;
+      background: #ffffff;
+      margin: 2px;
+      animation: pop 0.2s ease-out;
+    }
+
+    .found-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .found-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #ffffff;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Öge Butonları Izgarası */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .btn-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .word-chip, .found-text {
+        font-size: 1.2rem;
+      }
+    }
+
+    .btn-oge {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-oge:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-oge small {
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .btn-oge:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      filter: grayscale(70%);
+      transform: none !important;
+    }
+
+    .btn-yuklem { background: var(--c-yuklem); }
+    .btn-ozne { background: var(--c-ozne); }
+    .btn-b-nesne { background: var(--c-b-nesne); }
+    .btn-nesne { background: var(--c-nesne); }
+    .btn-yer { background: var(--c-yer); }
+    .btn-zarf { background: var(--c-zarf); }
+
+    /* Alt Araçlar */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #475569;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-next {
+      background: #10b981;
+      border: none;
+      color: white;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: none;
+      margin-left: auto;
+    }
+
+    /* Bildirim Toast */
+    #feedback {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-align: center;
+      display: none;
+      animation: pop 0.2s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .fb-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .fb-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    /* Bitiş Ekranı (Karne Modalı) */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 4px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 14px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <div class="title-group">
+        <span>8. Sınıf Türkçe LGS</span>
+        <h1>Cümle Laboratuvarı</h1>
+      </div>
+      <div class="stats">
+        <div class="badge">Soru: <span id="q-index">1</span>/<span id="q-total">20</span></div>
+        <div class="badge" style="color: #059669;">Puan: <span id="score">0</span></div>
+      </div>
+    </header>
+
+    <div class="rule-box" id="rule-text">
+      🔒 <b>1. Kural:</b> Önce cümlenin yüklemini seç ve <b>YÜKLEM</b> butonuna bas.
+    </div>
+
+    <div class="sentence-card" id="sentence-board"></div>
+
+    <div id="feedback"></div>
+
+    <div class="btn-grid">
+      <button class="btn-oge btn-yuklem" id="btn-yuklem" onclick="assignElement('yuklem')">
+        YÜKLEM
+        <small>(Temel Öge)</small>
+      </button>
+      <button class="btn-oge btn-ozne" id="btn-ozne" onclick="assignElement('ozne')" disabled>
+        ÖZNE
+        <small>Kim? / Ne?</small>
+      </button>
+      <button class="btn-oge btn-b-nesne" id="btn-b-nesne" onclick="assignElement('b_nesne')" disabled>
+        BELİRTİLİ NESNE
+        <small>Neyi? / Kimi?</small>
+      </button>
+      <button class="btn-oge btn-nesne" id="btn-nesne" onclick="assignElement('nesne')" disabled>
+        BELİRTİSİZ NESNE
+        <small>Ne?</small>
+      </button>
+      <button class="btn-oge btn-yer" id="btn-yer" onclick="assignElement('yer')" disabled>
+        YER TAMLAYICISI
+        <small>-e, -de, -den</small>
+      </button>
+      <button class="btn-oge btn-zarf" id="btn-zarf" onclick="assignElement('zarf')" disabled>
+        ZARF TAMLAYICISI
+        <small>Nasıl? / Ne zaman?</small>
+      </button>
+    </div>
+
+    <div class="controls">
+      <button class="btn-action" onclick="clearSelection()">Seçimi Sıfırla</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Sonraki Cümle ➔</button>
+    </div>
+  </div>
+
+  <div id="modal">
+    <div class="modal-content">
+      <h2>Tebrikler Dedektif! 🎓</h2>
+      <p style="color: #64748b; font-size: 0.9rem;">20 cümlenin tamamını analiz ettin.</p>
+      <div class="score-circle" id="final-score">0</div>
+      <p id="final-msg" style="font-weight: 600; margin-bottom: 20px; font-size: 0.95rem;"></p>
+      <button class="btn-oge btn-ozne" style="width: 100%; padding: 12px;" onclick="restartGame()">Yeniden Başla</button>
+    </div>
+  </div>
+
+  <script>
+    // DAHİLİ SES MOTORU
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq, type = 'sine', duration = 0.15) {
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function soundSuccess() {
+      playBeep(523.25, 'triangle', 0.08);
+      setTimeout(() => playBeep(659.25, 'triangle', 0.08), 80);
+      setTimeout(() => playBeep(783.99, 'triangle', 0.15), 160);
+    }
+
+    function soundError() {
+      playBeep(180, 'sawtooth', 0.18);
+    }
+
+    // 20 ADET ÖZENLE SEÇİLMİŞ 8. SINIF LGS CÜMLESİ
+    const questions = [
+      // 1. Sıfat-fiil grubu ve isim tamlaması
+      {
+        tokens: ["Bahçedeki", "sararmış", "yapraklar,", "rüzgârın", "etkisiyle", "etrafa", "savruluyordu."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [3, 4], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [5], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [2], msg: "Tuzak! 'Bahçedeki sararmış yapraklar' sıfat-fiil grubudur, bölünemez!" },
+          { indices: [4], msg: "Tuzak! 'rüzgârın etkisi' isim tamlamasıdır!" }
+        ]
+      },
+      // 2. Deyimleşmiş yüklem
+      {
+        tokens: ["Sınav", "sonuçlarını", "öğrenen", "Ali,", "sevinçten", "havalara", "uçtu."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [5, 6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [4], color: "var(--c-zarf)" }
+        ],
+        traps: [
+          { indices: [6], msg: "Tuzak! 'Havalara uçmak' bir deyimdir, yüklem tek başına alınamaz!" },
+          { indices: [3], msg: "Tuzak! 'Sınav sonuçlarını öğrenen Ali' sıfat-fiil öbeğidir!" }
+        ]
+      },
+      // 3. Zincirleme isim tamlaması ve belirtili nesne
+      {
+        tokens: ["Küçük", "çocuk,", "odanın", "köşesindeki", "masaya", "resim", "defterini", "bıraktı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [2, 3, 4], color: "var(--c-yer)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [5, 6], color: "var(--c-b-nesne)" }
+        ],
+        traps: [
+          { indices: [4], msg: "Tuzak! 'odanın köşesindeki masaya' sıfat tamlamasıdır, bölünemez!" },
+          { indices: [6], msg: "Tuzak! 'resim defteri' belirtisiz isim tamlamasıdır!" }
+        ]
+      },
+      // 4. Belirtisiz nesne
+      {
+        tokens: ["Yaşlı", "adam,", "sabahın", "erken", "saatlerinde", "sahilde", "taze", "simit", "sattı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [8], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [2, 3, 4], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [5], color: "var(--c-yer)" },
+          { type: "nesne", label: "Belirtisiz Nesne", indices: [6, 7], color: "var(--c-nesne)" }
+        ],
+        traps: [
+          { indices: [7], msg: "Tuzak! 'Taze simit' sıfat tamlamasıdır, bölünemez!" }
+        ]
+      },
+      // 5. İsim tamlaması biçiminde yüklem
+      {
+        tokens: ["Bizim", "en", "büyük", "gücümüz,", "öğretmenlerimizin", "tükenmeyen", "inancıdır."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [4, 5, 6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" }
+        ],
+        traps: [
+          { indices: [6], msg: "Tuzak! 'öğretmenlerimizin tükenmeyen inancı' isim tamlamasıdır, yüklem tek sözcük olamaz!" }
+        ]
+      },
+      // 6. Sıfat tamlaması nesne
+      {
+        tokens: ["Köyün", "yaramaz", "çocukları,", "ağaçtaki", "kızıl", "elmaları", "sopalarla", "düşürdü."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [3, 4, 5], color: "var(--c-b-nesne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [6], color: "var(--c-zarf)" }
+        ],
+        traps: [
+          { indices: [2], msg: "Tuzak! 'Köyün yaramaz çocukları' tamlamadır!" },
+          { indices: [5], msg: "Tuzak! 'ağaçtaki kızıl elmaları' sıfat tamlamasıdır!" }
+        ]
+      },
+      // 7. Sözde özne
+      {
+        tokens: ["Tarihî", "konak,", "belediyenin", "yoğun", "çalışmalarıyla", "müzeye", "dönüştürüldü."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [2, 3, 4], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [5], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [1], msg: "Tuzak! 'Tarihî konak' sıfat tamlamasıdır (Sözde özne)!" }
+        ]
+      },
+      // 8. İsim tamlaması zarf ve yer tamlayıcısı
+      {
+        tokens: ["Yorgun", "yolcular,", "akşamın", "alacasında", "ıssız", "istasyona", "ulaştı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [2, 3], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [4, 5], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'akşamın alacasında' isim tamlamasıdır!" },
+          { indices: [5], msg: "Tuzak! 'ıssız istasyona' sıfat tamlamasıdır!" }
+        ]
+      },
+      // 9. Deyim yüklem
+      {
+        tokens: ["Kütüphanedeki", "öğrenciler,", "nöbetçi", "öğretmenin", "uyarılarına", "kulak", "kabarttı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [5, 6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [2, 3, 4], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [6], msg: "Tuzak! 'Kulak kabartmak' bir deyimdir, yüklem tek sözcük olamaz!" },
+          { indices: [4], msg: "Tuzak! 'nöbetçi öğretmenin uyarılarına' zincirleme tamlamadır!" }
+        ]
+      },
+      // 10. Araya sıfat girmiş isim tamlaması
+      {
+        tokens: ["Güneşin", "ilk", "ışıkları,", "masmavi", "denizin", "üzerinde", "parlıyordu."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2], color: "var(--c-ozne)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [3, 4, 5], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [2], msg: "Tuzak! 'Güneşin ilk ışıkları' araya sıfat girmiş isim tamlamasıdır!" }
+        ]
+      },
+      // 11. Zarf tümleci edat öbeği
+      {
+        tokens: ["Başarılı", "mimar,", "tarihî", "köprünün", "çizimlerini", "büyük", "bir", "titizlikle", "tamamladı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [8], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [2, 3, 4], color: "var(--c-b-nesne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [5, 6, 7], color: "var(--c-zarf)" }
+        ],
+        traps: [
+          { indices: [4], msg: "Tuzak! 'tarihî köprünün çizimleri' zincirleme isim tamlamasıdır!" },
+          { indices: [7], msg: "Tuzak! 'büyük bir titizlikle' durum bildiren zarf öbeğidir!" }
+        ]
+      },
+      // 12. Belirtisiz nesne ve çoklu öge
+      {
+        tokens: ["Kasabanın", "en", "eski", "bakkalı,", "her", "sabah", "yoksul", "çocuklara", "sıcak", "çorba", "verirdi."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [10], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [4, 5], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [6, 7], color: "var(--c-yer)" },
+          { type: "nesne", label: "Belirtisiz Nesne", indices: [8, 9], color: "var(--c-nesne)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! Özne sıfat tamlamasıdır, bölünemez!" },
+          { indices: [9], msg: "Tuzak! 'Sıcak çorba' sıfat tamlamasıdır!" }
+        ]
+      },
+      // 13. İsim tamlaması nesne
+      {
+        tokens: ["Yazarın", "bu", "sürükleyici", "romanı,", "bütün", "okurların", "beğenisini", "kazandı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [4, 5, 6], color: "var(--c-b-nesne)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'Yazarın bu sürükleyici romanı' karma tamlamadır!" },
+          { indices: [6], msg: "Tuzak! 'bütün okurların beğenisini' isim tamlamasıdır!" }
+        ]
+      },
+      // 14. Sıfat-fiil grubu özne
+      {
+        tokens: ["Ormanın", "derinliklerinden", "gelen", "uğultu,", "kampçıları", "fena", "halde", "korkuttu."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [4], color: "var(--c-b-nesne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [5, 6], color: "var(--c-zarf)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'Ormanın derinliklerinden gelen uğultu' sıfat-fiil öbeğidir!" },
+          { indices: [6], msg: "Tuzak! 'Fena halde' zarf öbeğidir!" }
+        ]
+      },
+      // 15. Ek-fiil almış söz grubu yüklem
+      {
+        tokens: ["Bu", "güzel", "şiir,", "vatan", "sevgisiyle", "dolu", "yüreklerin", "tercümanıdır."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [3, 4, 5, 6, 7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2], color: "var(--c-ozne)" }
+        ],
+        traps: [
+          { indices: [7], msg: "Tuzak! Yüklem ek-fiil almış bir tamlama öbeğidir, parçalanamaz!" }
+        ]
+      },
+      // 16. Sıfat-fiil grubu özne ve belirtisiz nesne
+      {
+        tokens: ["Gökyüzünü", "kaplayan", "kara", "bulutlar,", "aniden", "şehre", "yağmur", "bıraktı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [4], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [5], color: "var(--c-yer)" },
+          { type: "nesne", label: "Belirtisiz Nesne", indices: [6], color: "var(--c-nesne)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'Gökyüzünü kaplayan kara bulutlar' sıfat tamlamasıdır!" }
+        ]
+      },
+      // 17. İsim tamlaması yer tamlayıcısı
+      {
+        tokens: ["Genç", "ressam,", "tablosundaki", "renkleri", "doğanın", "canlılığından", "seçmişti."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [2, 3], color: "var(--c-b-nesne)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [4, 5], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'tablosundaki renkleri' sıfat tamlamasıdır!" },
+          { indices: [5], msg: "Tuzak! 'doğanın canlılığı' isim tamlamasıdır!" }
+        ]
+      },
+      // 18. Zincirleme tamlama yer tamlayıcısı
+      {
+        tokens: ["Mahallenin", "çocukları,", "yaz", "boyunca", "parktaki", "çınarın", "altında", "oynadı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [2, 3], color: "var(--c-zarf)" },
+          { type: "yer", label: "Yer Tamlayıcısı", indices: [4, 5, 6], color: "var(--c-yer)" }
+        ],
+        traps: [
+          { indices: [1], msg: "Tuzak! 'Mahallenin çocukları' isim tamlamasıdır!" },
+          { indices: [6], msg: "Tuzak! 'parktaki çınarın altında' zincirleme tamlamadır!" }
+        ]
+      },
+      // 19. Sıfat-fiil öbeği özne
+      {
+        tokens: ["Okul", "müdürünün", "yaptığı", "konuşma,", "salondaki", "velileri", "duygulandırdı."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [6], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3], color: "var(--c-ozne)" },
+          { type: "b_nesne", label: "Belirtili Nesne", indices: [4, 5], color: "var(--c-b-nesne)" }
+        ],
+        traps: [
+          { indices: [3], msg: "Tuzak! 'Okul müdürünün yaptığı konuşma' sıfat-fiil grubudur!" }
+        ]
+      },
+      // 20. Birleşik fiil yüklem ve tamlama özne
+      {
+        tokens: ["Sabırlı", "insanların", "en", "belirgin", "özelliği,", "zorluklar", "karşısında", "pes", "etmemektir."],
+        elements: [
+          { type: "yuklem", label: "Yüklem", indices: [7, 8], color: "var(--c-yuklem)" },
+          { type: "ozne", label: "Özne", indices: [0, 1, 2, 3, 4], color: "var(--c-ozne)" },
+          { type: "zarf", label: "Zarf Tamlayıcısı", indices: [5, 6], color: "var(--c-zarf)" }
+        ],
+        traps: [
+          { indices: [8], msg: "Tuzak! 'Pes etmek' birleşik eylemdir, yüklem tek sözcük olamaz!" },
+          { indices: [4], msg: "Tuzak! Özne uzun bir isim/sıfat tamlamasıdır, bölünemez!" }
+        ]
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let selectedIndices = [];
+    let discoveredElements = [];
+    let isYuklemFound = false;
+
+    function loadQuestion(index) {
+      selectedIndices = [];
+      discoveredElements = [];
+      isYuklemFound = false;
+
+      document.getElementById('q-index').innerText = index + 1;
+      document.getElementById('q-total').innerText = questions.length;
+      document.getElementById('rule-text').innerHTML = "🔒 <b>1. Kural:</b> Önce cümlenin yüklemini seç ve <b>YÜKLEM</b> butonuna bas.";
+      document.getElementById('btn-next').style.display = 'none';
+      hideFeedback();
+      toggleOgeButtons(false);
+
+      renderBoard();
+    }
+
+    // CÜMLE TAHTASINI YENİDEN ÇİZ (Bulunan öbekleri tek kutuda toplar)
+    function renderBoard() {
+      const q = questions[currentQ];
+      const board = document.getElementById('sentence-board');
+      board.innerHTML = "";
+
+      let i = 0;
+      while (i < q.tokens.length) {
+        const foundEl = discoveredElements.find(e => e.indices.includes(i));
+
+        if (foundEl) {
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'found-group';
+          groupDiv.style.borderColor = foundEl.color;
+          groupDiv.style.backgroundColor = foundEl.color + "12";
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'found-text';
+          textSpan.innerText = foundEl.indices.map(idx => q.tokens[idx]).join(' ');
+
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'found-badge';
+          badgeSpan.style.backgroundColor = foundEl.color;
+          badgeSpan.innerText = foundEl.label;
+
+          groupDiv.appendChild(textSpan);
+          groupDiv.appendChild(badgeSpan);
+          board.appendChild(groupDiv);
+
+          i = Math.max(...foundEl.indices) + 1;
+        } else {
+          const chip = document.createElement('div');
+          chip.className = 'word-chip' + (selectedIndices.includes(i) ? ' selected' : '');
+          chip.innerText = q.tokens[i];
+          const targetIndex = i;
+          chip.onclick = () => toggleWord(targetIndex);
+
+          board.appendChild(chip);
+          i++;
+        }
+      }
+    }
+
+    function toggleWord(idx) {
+      const pos = selectedIndices.indexOf(idx);
+      if (pos > -1) {
+        selectedIndices.splice(pos, 1);
+      } else {
+        selectedIndices.push(idx);
+      }
+      hideFeedback();
+      renderBoard();
+    }
+
+    function clearSelection() {
+      selectedIndices = [];
+      hideFeedback();
+      renderBoard();
+    }
+
+    function toggleOgeButtons(enabled) {
+      const btns = ['btn-ozne', 'btn-b-nesne', 'btn-nesne', 'btn-yer', 'btn-zarf'];
+      btns.forEach(b => {
+        document.getElementById(b).disabled = !enabled;
+      });
+      document.getElementById('btn-yuklem').disabled = enabled;
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const sortedA = [...a].sort();
+      const sortedB = [...b].sort();
+      return sortedA.every((val, index) => val === sortedB[index]);
+    }
+
+    function assignElement(type) {
+      if (selectedIndices.length === 0) {
+        showFeedback("Lütfen önce cümleden kelime(ler) seçin!", false);
+        soundError();
+        return;
+      }
+
+      const q = questions[currentQ];
+
+      // KURAL: Önce Yüklem
+      if (!isYuklemFound && type !== 'yuklem') {
+        showFeedback("Kural İhlali: Önce cümlenin direği olan YÜKLEMİ bulmalısın!", false);
+        soundError();
+        return;
+      }
+
+      // TUZAK KONTROLÜ
+      const trap = q.traps ? q.traps.find(t => arraysEqual(t.indices, selectedIndices)) : null;
+      if (trap) {
+        showFeedback(trap.msg, false);
+        soundError();
+        return;
+      }
+
+      // Henüz bulunmamış doğru ögeleri filtrele
+      const candidates = q.elements.filter(e => e.type === type && !discoveredElements.includes(e));
+
+      if (candidates.length === 0) {
+        showFeedback("Bu cümlede seçtiğiniz türde başka bir öge bulunmuyor!", false);
+        soundError();
+        return;
+      }
+
+      const matchedElement = candidates.find(e => arraysEqual(selectedIndices, e.indices));
+
+      if (matchedElement) {
+        soundSuccess();
+        discoveredElements.push(matchedElement);
+        score += 20;
+        document.getElementById('score').innerText = score;
+
+        if (type === 'yuklem') {
+          isYuklemFound = true;
+          toggleOgeButtons(true);
+          document.getElementById('rule-text').innerHTML = "🎯 <b>Harika!</b> Yüklem bulundu. Şimdi yükleme sorular sorarak diğer ögeleri bul.";
+          showFeedback("Tebrikler! Yüklem başarıyla bulundu.", true);
+        } else {
+          showFeedback(`Doğru! [${matchedElement.label}] tespit edildi.`, true);
+        }
+
+        selectedIndices = [];
+        renderBoard();
+        checkSentenceCompletion();
+
+      } else {
+        soundError();
+        const partialMatch = candidates.find(cand => 
+          selectedIndices.every(idx => cand.indices.includes(idx))
+        );
+
+        if (partialMatch) {
+          showFeedback(`Eksik seçim! Aradığınız ${partialMatch.label} bir söz öbeğidir, tamamını seçmelisiniz.`, false);
+        } else {
+          showFeedback("Hatalı eşleştirme! Seçtiğiniz sözcükler bu ögeye ait değil.", false);
+        }
+      }
+    }
+
+    function checkSentenceCompletion() {
+      const q = questions[currentQ];
+      if (discoveredElements.length === q.elements.length) {
+        document.getElementById('rule-text').innerHTML = "🌟 <b>Tebrikler!</b> Cümlenin tüm ögelerini eksiksiz çözdün.";
+        document.getElementById('btn-next').style.display = 'inline-block';
+        showFeedback("Cümlenin tüm ögeleri başarıyla çözüldü!", true);
+      }
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      if (currentQ < questions.length) {
+        loadQuestion(currentQ);
+      } else {
+        showFinalModal();
+      }
+    }
+
+    function showFeedback(text, isSuccess) {
+      const fb = document.getElementById('feedback');
+      fb.innerText = text;
+      fb.className = isSuccess ? 'fb-success' : 'fb-error';
+      fb.style.display = 'block';
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback').style.display = 'none';
+    }
+
+    function showFinalModal() {
+      const modal = document.getElementById('modal');
+      const finalScoreEl = document.getElementById('final-score');
+      const finalMsg = document.getElementById('final-msg');
+
+      finalScoreEl.innerText = score;
+      if (score >= 1200) {
+        finalMsg.innerText = "LGS Şampiyonu Düzeyi! Cümlenin ögeleri konusunda hiçbir tuzağa düşmedin.";
+      } else {
+        finalMsg.innerText = "Harika bir çalışma! 20 cümlenin analizini tamamlayarak çok iyi bir pratik yaptın.";
+      }
+      modal.style.display = 'flex';
+    }
+
+    function restartGame() {
+      document.getElementById('modal').style.display = 'none';
+      currentQ = 0;
+      score = 0;
+      document.getElementById('score').innerText = score;
+      loadQuestion(0);
+    }
+
+    window.onload = () => loadQuestion(0);
+  </script>
+</body>
+</html>
